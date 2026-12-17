@@ -1,48 +1,75 @@
 pipeline {
+
     agent any
 
-    environment {
-        DOCKER_IMAGE = "python-app"
-        DOCKERHUB_CREDENTIALS = "dockerhub"
-    }
-
     stages {
+
         stage('Checkout') {
+
             steps {
-                checkout scm
+
+                git branch: 'main',
+                url: 'https://github.com/Sangamesh080/GDJ_Project.git'
+
             }
+
         }
 
-        stage('Build Docker Image') {
+        stage('Install Dependencies') {
+
             steps {
-                script {
-                    docker.build(DOCKER_IMAGE)
-                }
+
+                sh '''
+                pip install -r requirements.txt
+                '''
+
             }
+
         }
 
         stage('Run Tests') {
+
             steps {
-                sh 'pip install -r requirements.txt'
-                sh 'pytest'
+
+                sh '''
+                pytest
+                '''
+
             }
+
         }
 
-        stage('Push to Docker Hub') {
+        stage('Build Docker Image') {
+
             steps {
-                script {
-                    docker.withRegistry('',DOCKERHUB_CREDENTIALS) {
-                    docker.image(DOCKER_IMAGE).push("latest")
-                    }
-                }             
+
+                sh '''
+                docker build -t flask-devops-app:01 .
+                '''
+
             }
+
         }
+
+        stage('Deploy Container') {
+
+            steps {
+
+                sh '''
+                docker stop flask-container || true
+
+                docker rm flask-container || true
+
+                docker run -d \
+                -p 5000:5000 \
+                --name flask-container \
+                flask-devops-app:01
+                '''
+
+            }
+
+        }
+
     }
 
-    post {
-    always {
-        sh 'docker system prune -f'
-        }
-    }
 }
-
