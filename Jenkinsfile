@@ -20,9 +20,9 @@ pipeline {
             steps {
 
                 sh '''
-                sudo python3 -m venv venv
+                python3 -m venv venv
                 . venv/bin/activate
-                sudo pip install -r requirements.txt
+                pip install -r requirements.txt
                 '''
 
             }
